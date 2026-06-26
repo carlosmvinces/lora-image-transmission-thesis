@@ -1,123 +1,123 @@
-# LoRa Image Transmission for Emergency Monitoring
+# Transmisión de Imágenes con LoRa para Monitorización de Emergencias
 
-Supplementary code and data for the bachelor's thesis:
+Código fuente y datos procesados del trabajo de titulación:
 
 **"Evaluación de la Transmisión de Imágenes mediante tecnología LoRa para la monitorización de eventos de emergencia"**
 Universidad de Cuenca — Ingeniería en Telecomunicaciones
-Authors: Carlos Martín Vinces Segovia & Ramón Chávez Erick Alexander
-Advisor: Ing. Santiago Renán González Martínez, Ph.D.
+Autores: Carlos Martín Vinces Segovia & Ramón Chávez Erick Alexander
+Director: Ing. Santiago Renán González Martínez, Ph.D.
 
 ---
 
-## Overview
+## Descripción general
 
-This repository contains all scripts and processed data for the three experimental phases of the thesis, which evaluates the feasibility of transmitting compressed images over LoRa (ISM 915 MHz) for emergency event monitoring (forest fires, landslides).
+Este repositorio contiene todos los scripts y datos procesados de las tres fases experimentales del trabajo de titulación, que evalúa la viabilidad de transmitir imágenes comprimidas sobre LoRa (ISM 915 MHz) para la monitorización de eventos de emergencia (incendios forestales, deslizamientos de tierra).
 
-### Hardware
+### Hardware utilizado
 
-| Component | Model |
+| Componente | Modelo |
 |---|---|
-| Transmitter | Raspberry Pi 3 Model B+ |
-| Camera | Raspberry Pi Camera Module V2 (Sony IMX219, 8 MP) |
-| LoRa radio | Adafruit LoRa Radio Bonnet (RFM95W, 915 MHz) |
-| Gateway | Heltec HT-M7603 (SX1303, 8 channels) |
+| Nodo transmisor | Raspberry Pi 3 Model B+ |
+| Cámara | Raspberry Pi Camera Module V2 (Sony IMX219, 8 MP) |
+| Radio LoRa | Adafruit LoRa Radio Bonnet (RFM95W, 915 MHz) |
+| Gateway | Heltec HT-M7603 (SX1303, 8 canales) |
 
 ---
 
-## Repository Structure
+## Estructura del repositorio
 
 ```
-├── fase1_compresion/       # Phase 1 — Application Layer compression benchmark
-├── fase2_transporte/       # Phase 2 — Transport Layer fragmentation protocols
-├── evaluacion_subjetiva/   # MOS subjective quality evaluation (ES1 & ES2)
-└── datos/                  # Processed results (CSV) for all phases
-    ├── fase1/              # Phase 1 compression metrics
-    └── fase2/              # Phase 2 transport metrics, TX logs, case study images
+├── fase1_compresion/       # Fase 1 — Capa de aplicación: benchmark de compresión
+├── fase2_transporte/       # Fase 2 — Capa de transporte: protocolos de fragmentación
+├── evaluacion_subjetiva/   # Evaluación subjetiva de calidad (MOS) — ES1 y ES2
+└── datos/                  # Resultados procesados (CSV) de todas las fases
+    ├── fase1/              # Métricas de compresión Fase 1
+    └── fase2/              # Métricas de transporte, logs TX, imágenes de casos parciales
 ```
 
 ---
 
-## Phase 1 — Application Layer (`fase1_compresion/`)
+## Fase 1 — Capa de aplicación (`fase1_compresion/`)
 
-Benchmarks four compression methods (JPEG, WebP, ROI-HSV, ROI-YOLO) on 9 images across three emergency scenarios (Alta Luminancia, Baja Luminancia, Con Interferentes) at 480×320 px.
+Compara cuatro métodos de compresión (JPEG, WebP, ROI-HSV, ROI-YOLO) sobre 9 imágenes de tres escenarios de emergencia (Alta Luminancia, Baja Luminancia, Con Interferentes) a 480×320 px.
 
-**Winner:** ROI-HSV at Q=30 — compresses 90 KB images to 0.85–2.15 KB (~97–99% saving) in ~0.08 s on a Raspberry Pi.
+**Resultado:** ROI-HSV con Q=30 es el algoritmo ganador — comprime imágenes de 90 KB a 0,85–2,15 KB (ahorro del 97–99 %) en ~0,08 s sobre la Raspberry Pi.
 
-### Run
+### Ejecución
 
 ```bash
-# Requires: modelos/fire_yolov8n.pt in the parent directory
+# Requiere: modelos/fire_yolov8n.pt en el directorio padre
 pip install opencv-python pillow numpy scikit-image ultralytics
 python compresion_total.py
 ```
 
-Results are written to `datos/fase1/metricas_tesis.csv`.
+Los resultados se escriben en `datos/fase1/metricas_tesis.csv`.
 
 ---
 
-## Phase 2 — Transport Layer (`fase2_transporte/`)
+## Fase 2 — Capa de transporte (`fase2_transporte/`)
 
-Compares two fragmentation/delivery protocols over LoRa using ROI-HSV Q=30 images as input:
+Compara dos protocolos de fragmentación y entrega sobre LoRa, usando las imágenes ROI-HSV Q=30 como entrada:
 
-| Protocol | Description | SF | BW | MTU |
+| Protocolo | Descripción | SF | BW | MTU |
 |---|---|---|---|---|
-| **MPLR** | Burst + Bit-Vector ACK (selective retransmission) | SF8 | 500 kHz | 248 B |
-| **ARQ** | Stop-and-Wait per fragment | SF10 | 125 kHz | 111 B |
+| **MPLR** | Ráfaga + ACK de vector de bits (retransmisión selectiva) | SF8 | 500 kHz | 248 B |
+| **ARQ** | Stop-and-Wait por fragmento | SF10 | 125 kHz | 111 B |
 
-### Fragment header format
+### Formato de cabecera de fragmento
 
 ```
 [img_id: 1B] [seq_num: 2B big-endian] [total_frags: 2B big-endian]  →  5 bytes
 ```
 
-Protocol is encoded in the high bit of `img_id`: `MPLR → img_id = iter`, `ARQ → img_id = 0x80 | iter`.
+El protocolo se codifica en el bit alto de `img_id`: `MPLR → img_id = iter`, `ARQ → img_id = 0x80 | iter`.
 
-### Run a measurement campaign
+### Ejecutar una campaña de medición
 
 ```bash
-# On PC (receiver) — start first:
+# En el PC (receptor) — iniciar primero:
 python maestro_receptor.py --out-dir resultados/
 
-# On Raspberry Pi (transmitter):
+# En la Raspberry Pi (transmisor):
 python maestro_transmisor.py imagenes/roi/AL_im1.jpeg_30.webp --modo-distancia corta --iteraciones 30
 ```
 
-### Dependencies (Raspberry Pi)
+### Dependencias (Raspberry Pi)
 
 ```bash
 pip install -r requirements_pi.txt
 ```
 
-> **Note:** `adafruit_rfm9x` v2.2.25 prepends a 4-byte RadioHead header `[0xFF, 0xFF, 0x00, 0x00]` to every packet. Set sync word to `0x34` (LoRaWAN public) via `rfm._write_u8(0x39, 0x34)` to match the Heltec gateway.
+> **Nota:** `adafruit_rfm9x` v2.2.25 antepone una cabecera RadioHead de 4 bytes `[0xFF, 0xFF, 0x00, 0x00]` a cada paquete. Configurar sync word a `0x34` (LoRaWAN público) mediante `rfm._write_u8(0x39, 0x34)` para compatibilidad con el gateway Heltec.
 
 ---
 
-## Subjective Evaluation (`evaluacion_subjetiva/`)
+## Evaluación subjetiva (`evaluacion_subjetiva/`)
 
-MOS (Mean Opinion Score) surveys for Phase 1 compressed image quality.
+Encuestas MOS (Mean Opinion Score) para evaluar la calidad visual de las imágenes comprimidas en Fase 1.
 
-- `analisis_mos.py` — ES1 analysis (general public panel)
-- `analisis_mos_es2.py` — ES2 analysis (split by student/expert panels)
-- `generar_figura_mos_pub.py` — publication-ready MOS figure
-- `es1_datos/` — ES1 survey responses (CSV)
-- `es2_datos/` — ES2 survey responses (CSV) + generated figures
+- `analisis_mos.py` — Análisis ES1 (panel público general)
+- `analisis_mos_es2.py` — Análisis ES2 (panel dividido: estudiantes y expertos)
+- `generar_figura_mos_pub.py` — Figura MOS para publicación
+- `es1_datos/` — Respuestas de la encuesta ES1 (CSV) y figuras
+- `es2_datos/` — Respuestas de la encuesta ES2 (CSV) y figuras
 
 ---
 
-## Data (`datos/`)
+## Datos (`datos/`)
 
-| File | Description |
+| Archivo | Descripción |
 |---|---|
-| `datos/fase1/metricas_tesis.csv` | Phase 1: CR, PSNR, SSIM, compression time per method/image/quality |
-| `datos/fase2/dataset_maestro_full.csv` | Phase 2: consolidated RX metrics (PDR, latency, RSSI, SNR) |
-| `datos/fase2/tablas/tabla_agregada.csv` | Phase 2: aggregated summary table (per protocol × distance mode) |
-| `datos/fase2/tx/` | Phase 2: TX-side CSVs (retransmissions, throughput, ToA) |
-| `datos/fase2/imagenes_parciales/` | Phase 2: partial-delivery case study images and analysis |
+| `datos/fase1/metricas_tesis.csv` | Fase 1: CR, PSNR, SSIM y tiempo de compresión por método, imagen y calidad |
+| `datos/fase2/dataset_maestro_full.csv` | Fase 2: métricas RX consolidadas (PDR, latencia, RSSI, SNR) |
+| `datos/fase2/tablas/tabla_agregada.csv` | Fase 2: tabla resumen agregada por protocolo y modo de distancia |
+| `datos/fase2/tx/` | Fase 2: CSVs del lado TX (retransmisiones, throughput, ToA) |
+| `datos/fase2/imagenes_parciales/` | Fase 2: imágenes de casos de estudio con entrega parcial |
 
-> The raw campaign data (received images per run) and the YOLOv8 model weights (`fire_yolov8n.pt`) are not included due to size. The model is available at [Ultralytics YOLOv8](https://github.com/ultralytics/ultralytics).
+> Los datos brutos de campaña (imágenes recibidas por ejecución) y los pesos del modelo YOLOv8 (`fire_yolov8n.pt`) no se incluyen por su tamaño. El modelo está disponible en [Ultralytics YOLOv8](https://github.com/ultralytics/ultralytics).
 
 ---
 
-## Citation
+## Cita
 
-If you use this code or data, please cite the thesis (full reference pending publication in the Universidad de Cuenca institutional repository).
+Si utilizas este código o datos, cita el trabajo de titulación (referencia completa pendiente de publicación en el repositorio institucional de la Universidad de Cuenca).
