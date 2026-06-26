@@ -1,0 +1,6 @@
+# Dependencias para la Raspberry Pi (Phase 2 transmitter)
+# Instalar con: pip install -r requirements_pi.txt
+adafruit-circuitpython-rfm9x>=3.4.0
+adafruit-blinka>=8.0.0
+opencv-python-headless>=4.5.0
+numpy>=1.21.0

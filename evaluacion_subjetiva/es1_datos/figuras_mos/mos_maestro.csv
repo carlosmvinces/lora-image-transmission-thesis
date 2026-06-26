@@ -1,0 +1,49 @@
+Escenario,Metodo,Q,MOS_P1,MOS_P2,N_resp
+Alta Luminancia,JPEG,15,3.2833,3.2241,60
+Alta Luminancia,JPEG,30,3.4333,3.3333,60
+Alta Luminancia,JPEG,50,3.8983,3.8136,59
+Alta Luminancia,JPEG,70,3.9153,3.7966,59
+Alta Luminancia,ROI Colores,15,2.4828,2.3220,58
+Alta Luminancia,ROI Colores,30,2.5000,2.4167,60
+Alta Luminancia,ROI Colores,50,2.5000,2.4000,60
+Alta Luminancia,ROI Colores,70,2.6102,2.2586,59
+Alta Luminancia,ROI IA (YOLO),15,2.5333,2.6500,60
+Alta Luminancia,ROI IA (YOLO),30,2.6441,2.8305,59
+Alta Luminancia,ROI IA (YOLO),50,2.7667,3.1833,60
+Alta Luminancia,ROI IA (YOLO),70,2.7586,3.1017,58
+Alta Luminancia,WebP,15,3.4576,3.2542,59
+Alta Luminancia,WebP,30,3.8644,3.7119,59
+Alta Luminancia,WebP,50,3.9000,3.7333,60
+Alta Luminancia,WebP,70,3.9153,3.8103,59
+Baja Luminancia,JPEG,15,3.3559,3.3051,59
+Baja Luminancia,JPEG,30,3.7333,3.6167,60
+Baja Luminancia,JPEG,50,4.0333,3.9500,60
+Baja Luminancia,JPEG,70,4.1525,4.1034,59
+Baja Luminancia,ROI Colores,15,2.2833,1.7119,60
+Baja Luminancia,ROI Colores,30,2.4407,2.1525,59
+Baja Luminancia,ROI Colores,50,2.4576,2.0667,59
+Baja Luminancia,ROI Colores,70,2.3898,2.1525,59
+Baja Luminancia,ROI IA (YOLO),15,2.7069,3.0847,58
+Baja Luminancia,ROI IA (YOLO),30,2.9153,3.3684,59
+Baja Luminancia,ROI IA (YOLO),50,2.9655,3.4407,58
+Baja Luminancia,ROI IA (YOLO),70,2.7797,3.4746,59
+Baja Luminancia,WebP,15,3.5333,3.4407,60
+Baja Luminancia,WebP,30,3.7966,3.7966,59
+Baja Luminancia,WebP,50,4.1034,4.0517,58
+Baja Luminancia,WebP,70,4.1525,4.1356,59
+Con Interferentes,JPEG,15,3.3729,3.2414,59
+Con Interferentes,JPEG,30,3.7458,3.6552,59
+Con Interferentes,JPEG,50,3.9322,3.8475,59
+Con Interferentes,JPEG,70,3.9661,3.9153,59
+Con Interferentes,ROI Colores,15,2.6333,2.7000,60
+Con Interferentes,ROI Colores,30,2.8667,2.9333,60
+Con Interferentes,ROI Colores,50,2.9667,3.0333,60
+Con Interferentes,ROI Colores,70,2.9833,3.1667,60
+Con Interferentes,ROI IA (YOLO),15,2.4576,2.5763,59
+Con Interferentes,ROI IA (YOLO),30,2.6034,2.7797,58
+Con Interferentes,ROI IA (YOLO),50,2.4746,2.7414,59
+Con Interferentes,ROI IA (YOLO),70,2.5424,2.6949,59
+Con Interferentes,WebP,15,3.5500,3.4068,60
+Con Interferentes,WebP,30,3.8333,3.6610,60
+Con Interferentes,WebP,50,4.0000,3.8333,60
+Con Interferentes,WebP,70,4.1186,3.9492,59
